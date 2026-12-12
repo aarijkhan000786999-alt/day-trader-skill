@@ -2,6 +2,9 @@ name: scanner
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -13,9 +16,11 @@ jobs:
         with:
           python-version: "3.11"
       - run: python3 trader-scanner/scan.py universe
-      - run: python3 trader-scanner/scan.py daily
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: trader-output
-          path: trader/
+      - run: python3 trader-scanner/scan.py daily | tee scan-result.txt
+      - name: Save results in repo
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "scanner-bot@users.noreply.github.com"
+          git add scan-result.txt trader
+          git commit -m "scan result" || echo "nothing new"
+          git push

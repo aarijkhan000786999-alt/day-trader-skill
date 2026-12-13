@@ -2,7 +2,7 @@ name: scanner
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 13 * * *"
+    - cron: "30 13 * * 1-5"
 
 permissions:
   contents: write
@@ -19,68 +19,337 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: pip install -q yfinance
       - run: python3 trader-scanner/scan.py universe
       - run: python3 trader-scanner/scan.py daily | tee scan-result.txt
-      - name: Save results in repo
-        run: |
-          git config user.name "scanner-bot"
-          git config user.email "scanner-bot@users.noreply.github.com"
-          git add scan-result.txt trader
-          git commit -m "scan result" || echo "nothing new"
-          git push
-      - name: Email top picks
+      - name: Backtest and email
         run: |
           python3 - <<'PY'
-          import os, re, smtplib
+          import os, re, smtplib, random, datetime
+          import numpy as np
+          import pandas as pd
+          import yfinance as yf
           from email.message import EmailMessage
           user = os.environ["GMAIL_ADDRESS"].strip()
           pw = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
           text = open("scan-result.txt").read()
+          head = "\n".join(text.splitlines()[:3])
           rows = []
           for line in text.splitlines():
               m = re.match(r"\s+([A-Z][A-Z.\-]*)\s+\$([\d,.]+)\s+RSI\s+([\d.]+)\s*(.*)", line)
               if m:
                   rows.append((m.group(1), m.group(2), float(m.group(3)), m.group(4).strip()))
-          n = len(rows)
-          scored = []
-          for i, (sym, price, rsi, setup) in enumerate(rows):
-              s = 0
-              why = []
-              if "closing-high breakout" in setup:
-                  s += 3
-                  why.append("20-day breakout")
-              if "bull flag" in setup:
-                  s += 2
-                  why.append("bull flag")
-              if "reclaimed the 20-day average" in setup:
-                  s += 1
-                  why.append("20-day average ke upar wapas")
-              if "oversold bounce" in setup:
-                  s += 1
-                  why.append("oversold bounce")
-              if s == 0:
-                  continue
-              if 50 <= rsi <= 68:
-                  s += 3
-              elif 45 <= rsi < 50 or 68 < rsi <= 72:
-                  s += 1
-              elif rsi > 75:
-                  s -= 3
-              s += 2.0 * (n - i) / n
-              scored.append((s, sym, price, rsi, ", ".join(why)))
-          scored.sort(reverse=True)
-          head = "\n".join(text.splitlines()[:3])
-          if scored and scored[0][0] >= 4:
-              top = scored[:2]
-              body = "Aaj ke top pick (sirf paper trading, salah nahi):\n\n"
-              for s, sym, price, rsi, why in top:
-                  body += "%s  $%s  RSI %s\n  Karan: %s\n\n" % (sym, price, rsi, why)
-              body += "Ye sirf chart ke niyam par aadharit hai. Khabar aur nateeje check karein, stop-loss khud tay karein.\n\n"
-              body += head
-              subject = "Daily picks: " + ", ".join(t[1] for t in top)
-          else:
-              body = "Aaj koi achha setup nahi mila. Aaj trade na karein.\n\n" + head
-              subject = "Daily picks: aaj koi nahi"
+          LABELS = {"breakout": "closing-high breakout", "reclaim": "reclaimed the 20-day average", "bounce": "oversold bounce"}
+          RSI_RANGE = {"breakout": (50, 68), "reclaim": (40, 65), "bounce": (0, 100)}
+          NAMES = ["breakout", "reclaim", "bounce"]
+
+          def rsi_calc(c, n=14):
+              d = c.diff()
+              up = d.clip(lower=0).ewm(alpha=1.0 / n, adjust=False).mean()
+              dn = (-d.clip(upper=0)).ewm(alpha=1.0 / n, adjust=False).mean()
+              rs = up / dn.replace(0, np.nan)
+              return 100 - 100 / (1 + rs)
+
+          def atr_calc(h, n=14):
+              prev = h["Close"].shift(1)
+              tr = pd.concat([h["High"] - h["Low"], (h["High"] - prev).abs(), (h["Low"] - prev).abs()], axis=1).max(axis=1)
+              return tr.rolling(n).mean()
+
+          def simulate(h, i, a, hold=10):
+              if i + 1 + hold > len(h) - 1:
+                  return None
+              entry = float(h["Open"].iloc[i + 1])
+              risk = 2.0 * float(a)
+              if not risk > 0 or entry <= 0:
+                  return None
+              stop = entry - risk
+              target = entry + 2.0 * risk
+              last = i + 1 + hold
+              for j in range(i + 1, last + 1):
+                  if float(h["Low"].iloc[j]) <= stop:
+                      return -1.0
+                  if float(h["High"].iloc[j]) >= target:
+                      return 2.0
+              return (float(h["Close"].iloc[last]) - entry) / risk
+
+          def run_backtest():
+              syms = []
+              for r in rows[:80]:
+                  s = r[0].replace(".", "-")
+                  if s not in syms:
+                      syms.append(s)
+              dl = syms + ["SPY"]
+              data = yf.download(dl, period="3y", auto_adjust=True, group_by="ticker", progress=False, threads=True)
+              spy = data["SPY"].dropna()
+              sc = spy["Close"]
+              sma200 = sc.rolling(200).mean()
+              s_close = float(sc.iloc[-1])
+              s_avg = float(sma200.iloc[-1])
+              regime_ok = s_close > s_avg
+              regime_txt = "BAZAAR: S&P 500 (SPY) $%.2f, 200-din avg $%.2f -> %s" % (
+                  s_close, s_avg, "TEZI (pick allowed)" if regime_ok else "KAMZOR (pick band)")
+              rnd = random.Random(42)
+              res = {k: [] for k in NAMES}
+              base = []
+              for s in syms:
+                  try:
+                      h = data[s].dropna().reset_index()
+                  except Exception:
+                      continue
+                  if len(h) < 150:
+                      continue
+                  c = h["Close"]
+                  rsi = rsi_calc(c)
+                  atr = atr_calc(h)
+                  sma20 = c.rolling(20).mean()
+                  masks = {
+                      "breakout": ((c > c.shift(1).rolling(20).max()) & (rsi >= 50) & (rsi <= 68)),
+                      "reclaim": ((c.shift(1) <= sma20.shift(1)) & (c > sma20) & (rsi >= 40) & (rsi <= 65)),
+                      "bounce": ((rsi.shift(1) < 30) & (rsi >= 30)),
+                  }
+                  arr = {k: v.fillna(False).values for k, v in masks.items()}
+                  dates = h.iloc[:, 0]
+                  for i in range(60, len(h) - 12):
+                      a = atr.iloc[i]
+                      if not a > 0:
+                          continue
+                      for k in NAMES:
+                          if arr[k][i]:
+                              r = simulate(h, i, a)
+                              if r is not None:
+                                  res[k].append((dates.iloc[i], r))
+                      if rnd.random() < 0.03:
+                          r = simulate(h, i, a)
+                          if r is not None:
+                              base.append(r)
+              return res, base, regime_ok, regime_txt
+
+          def stats(sig, base_exp):
+              sig = sorted(sig, key=lambda x: x[0])
+              R = np.array([r for _, r in sig])
+              n = len(R)
+              if n < 30:
+                  return None
+              cut = int(n * 0.7)
+              ins, oos = R[:cut], R[cut:]
+              rng = np.random.default_rng(1)
+              boot = np.array([rng.choice(R, size=n, replace=True).mean() for _ in range(1000)])
+              p_pos = float((boot > 0).mean())
+              exp = float(R.mean())
+              gp = float(R[R > 0].sum())
+              gl = float(-R[R < 0].sum())
+              pf = gp / gl if gl > 0 else 99.0
+              passed = (n >= 200 and exp > 0.1 and float(oos.mean()) > 0
+                        and p_pos >= 0.95 and exp > base_exp + 0.05)
+              return {"n": n, "win": float((R > 0).mean()), "exp": exp, "pf": pf,
+                      "ins": float(ins.mean()), "oos": float(oos.mean()), "p": p_pos, "passed": passed}
+
+          def fmt(v, pct=False):
+              try:
+                  if v is None:
+                      return "NA"
+                  return ("%.1f%%" % (v * 100)) if pct else ("%.2f" % v)
+              except Exception:
+                  return "NA"
+
+          def earnings_soon(sym):
+              try:
+                  cal = yf.Ticker(sym.replace(".", "-")).calendar
+                  ed = cal.get("Earnings Date") if isinstance(cal, dict) else None
+                  if ed:
+                      today = datetime.date.today()
+                      for d in ed:
+                          dd = d.date() if hasattr(d, "date") else d
+                          if 0 <= (dd - today).days <= 5:
+                              return True, dd
+                      return False, ed[0]
+              except Exception:
+                  pass
+              return False, None
+
+          def levels(sym):
+              h = yf.Ticker(sym.replace(".", "-")).history(period="3mo")
+              close = float(h["Close"].iloc[-1])
+              atr = float(atr_calc(h).iloc[-1])
+              stop = close - 2 * atr
+              risk = close - stop
+              target = close + 2 * risk
+              avgvol = int(h["Volume"].tail(20).mean())
+              return {"close": close, "stop": stop, "target": target, "risk": risk, "avgvol": avgvol}
+
+          def report(sym, price, rsi, name):
+              out = "=== %s ===\n" % sym
+              out += "Scanner: $%s, RSI %s, setup: %s\n\n" % (price, rsi, name)
+              t = yf.Ticker(sym.replace(".", "-"))
+              try:
+                  info = t.info or {}
+              except Exception:
+                  info = {}
+              out += "KAMPANI: %s | Sector: %s | Industry: %s\n\n" % (
+                  info.get("longName", "NA"), info.get("sector", "NA"), info.get("industry", "NA"))
+              out += "FUNDAMENTALS:\n"
+              out += "  P/E (trailing / forward): %s / %s\n" % (fmt(info.get("trailingPE")), fmt(info.get("forwardPE")))
+              out += "  Revenue growth: %s | Profit margin: %s\n" % (
+                  fmt(info.get("revenueGrowth"), True), fmt(info.get("profitMargins"), True))
+              out += "  Debt/Equity: %s | Market cap: %s\n" % (fmt(info.get("debtToEquity")), info.get("marketCap", "NA"))
+              out += "  Analyst: %s, avg target $%s (%s analysts)\n\n" % (
+                  info.get("recommendationKey", "NA"), fmt(info.get("targetMeanPrice")),
+                  info.get("numberOfAnalystOpinions", "NA"))
+              out += "SANSTHAGAT HISSEDARI:\n"
+              out += "  Institutions ke paas: %s\n" % fmt(info.get("heldPercentInstitutions"), True)
+              try:
+                  ih = t.institutional_holders
+                  for _, r in ih.head(3).iterrows():
+                      out += "  - %s: %s, badlav %s\n" % (r.get("Holder", "NA"), fmt(r.get("pctHeld"), True), fmt(r.get("pctChange"), True))
+              except Exception:
+                  pass
+              out += "\n"
+              soon, ed = earnings_soon(sym)
+              out += "AGLE NATEEJE: %s\n\n" % (ed if ed else "tareekh nahi mili")
+              out += "KHABREN:\n"
+              try:
+                  cnt = 0
+                  for item in (t.news or []):
+                      cc = item.get("content") or item
+                      title = cc.get("title")
+                      if title:
+                          out += "  - %s\n" % title
+                          cnt += 1
+                      if cnt >= 5:
+                          break
+                  if cnt == 0:
+                      out += "  (koi khabar nahi mili)\n"
+              except Exception:
+                  out += "  (khabren nahi mil sakin)\n"
+              out += "\n"
+              lv = None
+              try:
+                  lv = levels(sym)
+                  out += "ENTRY / STOP-LOSS / TARGET:\n"
+                  out += "  Entry (pichla close): $%.2f\n" % lv["close"]
+                  out += "  Stop-loss (2x ATR neeche): $%.2f\n" % lv["stop"]
+                  out += "  Target (1:2): $%.2f\n" % lv["target"]
+                  out += "  Risk per share: $%.2f\n" % lv["risk"]
+                  out += "  Capital ka 1%% risk lena ho: shares = (capital x 0.01) / %.2f\n\n" % lv["risk"]
+                  out += "ORDER BOOK: free data me nahi milta, broker app me Level 2 dekhein.\n"
+                  out += "  20-din ka avg volume: {:,}\n".format(lv["avgvol"])
+              except Exception:
+                  out += "ENTRY/STOP-LOSS: price history nahi mili.\n"
+              return out + "\n", lv
+
+          def log_picks(items):
+              df = pd.DataFrame(items)
+              if os.path.exists("picks-log.csv"):
+                  old = pd.read_csv("picks-log.csv")
+                  df = pd.concat([old, df], ignore_index=True).drop_duplicates(subset=["date", "symbol"], keep="first")
+              df.to_csv("picks-log.csv", index=False)
+
+          def update_results():
+              if not os.path.exists("picks-log.csv"):
+                  return "AAGE KA RECORD: abhi tak koi pick save nahi hua."
+              log = pd.read_csv("picks-log.csv")
+              if os.path.exists("picks-results.csv"):
+                  done = pd.read_csv("picks-results.csv")
+              else:
+                  done = pd.DataFrame(columns=["date", "symbol", "setup", "R"])
+              seen = set(zip(done["date"].astype(str), done["symbol"]))
+              new = []
+              for _, r in log.iterrows():
+                  key = (str(r["date"]), r["symbol"])
+                  if key in seen:
+                      continue
+                  try:
+                      h = yf.Ticker(str(r["symbol"]).replace(".", "-")).history(start=str(r["date"]))
+                      h = h[h.index.strftime("%Y-%m-%d") > str(r["date"])]
+                      if len(h) < 10:
+                          continue
+                      h = h.head(10)
+                      entry, stop, target = float(r["entry"]), float(r["stop"]), float(r["target"])
+                      risk = entry - stop
+                      val = None
+                      for _, d in h.iterrows():
+                          if float(d["Low"]) <= stop:
+                              val = -1.0
+                              break
+                          if float(d["High"]) >= target:
+                              val = 2.0
+                              break
+                      if val is None:
+                          val = (float(h["Close"].iloc[-1]) - entry) / risk
+                      new.append({"date": str(r["date"]), "symbol": r["symbol"], "setup": r["setup"], "R": val})
+                  except Exception:
+                      continue
+              if new:
+                  done = pd.concat([done, pd.DataFrame(new)], ignore_index=True)
+                  done.to_csv("picks-results.csv", index=False)
+              if len(done) == 0:
+                  return "AAGE KA RECORD: pichle picks ka 10-din ka nateeja abhi baaki hai."
+              R = done["R"].astype(float)
+              return "AAGE KA RECORD (asli picks): %d picks | jeet %.0f%% | avg R %.2f" % (len(R), (R > 0).mean() * 100, R.mean())
+
+          subject = "Daily picks: system error"
+          body = ""
+          try:
+              res, base, regime_ok, regime_txt = run_backtest()
+              base_exp = float(np.mean(base)) if base else 0.0
+              summ = regime_txt + "\n\nBACKTEST (3 saal, top 80 stock, har setup alag, 1000 bootstrap):\n"
+              passing = []
+              for name in NAMES:
+                  st = stats(res.get(name, []), base_exp)
+                  if st is None:
+                      summ += "  %s: bahut kam signal\n" % name
+                      continue
+                  summ += "  %s: signals %d | jeet %.0f%% | avg R %.2f | PF %.2f | purana %.2f | naya %.2f | plus %.0f%% baar | %s\n" % (
+                      name, st["n"], st["win"] * 100, st["exp"], st["pf"], st["ins"], st["oos"], st["p"] * 100,
+                      "PASS" if st["passed"] else "FAIL")
+                  if st["passed"]:
+                      passing.append((st["exp"], name))
+              summ += "  Random entry avg R: %.2f\n\n" % base_exp
+              passing.sort(reverse=True)
+              forward = update_results()
+              picks = []
+              if regime_ok and passing:
+                  for exp_, name in passing:
+                      lo, hi = RSI_RANGE[name]
+                      for sym, price, rsi, setup in rows:
+                          if LABELS[name] in setup and lo <= rsi <= hi and all(p[0] != sym for p in picks):
+                              soon, ed = earnings_soon(sym)
+                              if soon:
+                                  continue
+                              picks.append((sym, price, rsi, name))
+                              if len(picks) >= 2:
+                                  break
+                      if len(picks) >= 2:
+                          break
+              if not regime_ok:
+                  body = "Bazaar kamzor hai (S&P 200-din avg ke neeche). Aaj koi pick nahi, trade na karein.\n\n"
+                  subject = "Daily picks: bazaar kamzor"
+              elif not passing:
+                  body = "Koi bhi setup backtest me pass nahi hua. Aaj koi pick nahi, trade na karein.\n\n"
+                  subject = "Daily picks: backtest fail"
+              elif not picks:
+                  body = "Backtest pass hua par aaj koi stock (nateeje 5 din me na hon) nahi mila. Aaj trade na karein.\n\n"
+                  subject = "Daily picks: aaj koi nahi"
+              else:
+                  body = "Aaj ke pick (sirf paper trading, salah nahi):\n\n"
+                  items = []
+                  for sym, price, rsi, name in picks:
+                      try:
+                          txt, lv = report(sym, price, rsi, name)
+                          body += txt
+                          if lv:
+                              items.append({"date": str(datetime.date.today()), "symbol": sym, "setup": name,
+                                            "entry": round(lv["close"], 2), "stop": round(lv["stop"], 2),
+                                            "target": round(lv["target"], 2)})
+                      except Exception as e:
+                          body += "%s: report nahi ban saki (%s)\n\n" % (sym, e)
+                  if items:
+                      log_picks(items)
+                  subject = "Daily picks: " + ", ".join(p[0] for p in picks)
+              body += summ + forward + "\n\n"
+          except Exception as e:
+              body = "System me error aaya: %s\nAaj koi pick nahi.\n\n" % e
+          body += "Backtest purane data par hai, setup ki paribhasha scanner se thodi alag hai, fees/slippage shamil nahi, aage ki guarantee nahi. Bull flag abhi backtest me nahi hai, isliye usse pick nahi aate.\n\n" + head
           msg = EmailMessage()
           msg["Subject"] = subject
           msg["From"] = user
@@ -91,3 +360,13 @@ jobs:
               s.login(user, pw)
               s.send_message(msg)
           PY
+      - name: Save results in repo
+        if: always()
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "scanner-bot@users.noreply.github.com"
+          git add scan-result.txt trader || true
+          [ -f picks-log.csv ] && git add picks-log.csv || true
+          [ -f picks-results.csv ] && git add picks-results.csv || true
+          git commit -m "scan result" || echo "nothing new"
+          git push

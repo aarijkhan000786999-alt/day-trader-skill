@@ -33,13 +33,16 @@ jobs:
           python3 - <<'PY'
           import os, smtplib
           from email.message import EmailMessage
+          user = os.environ["GMAIL_ADDRESS"].strip()
+          pw = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
           body = open("scan-result.txt").read()[:3000]
           msg = EmailMessage()
           msg["Subject"] = "Daily scan result"
-          msg["From"] = os.environ["GMAIL_ADDRESS"]
-          msg["To"] = os.environ["GMAIL_ADDRESS"]
+          msg["From"] = user
+          msg["To"] = user
           msg.set_content(body)
-          with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
-              s.login(os.environ["GMAIL_ADDRESS"], os.environ["GMAIL_APP_PASSWORD"])
+          with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as s:
+              s.starttls()
+              s.login(user, pw)
               s.send_message(msg)
           PY

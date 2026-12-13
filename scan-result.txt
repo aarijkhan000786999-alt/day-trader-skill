@@ -1,5 +1,5 @@
-Daily scan, Sun 2026-12-13 05:06 ET, closes through 2026-12-11 (Yahoo spark, daily closes only).
-Fetched 5,907 of 5,907 charts. 1,738 passed the liquidity filter ($5+ and 1,000,000+ shares), 4 had under 30 days; 1,734 scanned.
+Daily scan, Sun 2026-12-13 05:49 ET, closes through 2026-12-11 (Yahoo spark, daily closes only).
+Fetched 5,907 of 5,907 charts. 1,741 passed the liquidity filter ($5+ and 1,000,000+ shares), 4 had under 30 days; 1,737 scanned.
 463 charts matched a setup: 82 20-day closing-high breakout, 82 bull flag, 132 reclaimed the 20-day average, 171 oversold (RSI under 30), 30 oversold bounce.
 Most traded first (price x volume):
   SPCX      $144.76  RSI  56.2  20-day closing-high breakout
@@ -12,12 +12,12 @@ Most traded first (price x volume):
   JPM       $302.90  RSI  29.9  oversold (RSI under 30)
   BAC        $45.33  RSI  25.6  oversold (RSI under 30), oversold bounce
   SKHY      $128.85  RSI  48.8  reclaimed the 20-day average
-  CVX       $198.47  RSI  29.7  oversold (RSI under 30)
   APP       $448.53  RSI  66.8  20-day closing-high breakout
+  CVX       $198.47  RSI  29.7  oversold (RSI under 30)
   UBER       $60.37  RSI  28.2  oversold (RSI under 30)
   FER        $60.77  RSI  54.5  reclaimed the 20-day average
-  GE        $346.19  RSI  60.4  20-day closing-high breakout
   MSTR       $60.16  RSI  27.4  oversold (RSI under 30)
+  GE        $346.19  RSI  60.4  20-day closing-high breakout
   CRM       $164.55  RSI  23.6  oversold (RSI under 30)
   WDC       $303.89  RSI  47.8  reclaimed the 20-day average
   HBAN       $12.64  RSI  17.7  oversold (RSI under 30)
@@ -28,8 +28,8 @@ Most traded first (price x volume):
   WFC        $75.61  RSI  27.6  oversold (RSI under 30)
   UAL       $113.19  RSI  56.8  20-day closing-high breakout, reclaimed the 20-day average
   RBLX       $71.58  RSI  77.3  20-day closing-high breakout
-  AMGN      $472.32  RSI  54.7  bull flag
   ABNB      $189.61  RSI  59.9  20-day closing-high breakout
+  AMGN      $472.32  RSI  54.7  bull flag
   LSCC      $149.03  RSI  67.4  20-day closing-high breakout
   CVNA       $77.97  RSI  61.5  20-day closing-high breakout
   INSM      $170.09  RSI  80.6  bull flag
@@ -43,8 +43,8 @@ Most traded first (price x volume):
   GME        $20.80  RSI  23.6  oversold (RSI under 30)
   BABA       $87.22  RSI  42.4  reclaimed the 20-day average
   HUM       $414.77  RSI  48.0  bull flag
-  GM         $84.13  RSI  50.9  reclaimed the 20-day average
   CBRS      $105.31  RSI  49.6  reclaimed the 20-day average
+  GM         $84.13  RSI  50.9  reclaimed the 20-day average
   HCA       $481.30  RSI  52.0  reclaimed the 20-day average
   AFRM       $66.17  RSI  53.6  reclaimed the 20-day average
   ROST      $190.33  RSI  27.7  oversold (RSI under 30), oversold bounce

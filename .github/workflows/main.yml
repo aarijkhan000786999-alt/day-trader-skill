@@ -370,3 +370,4 @@ jobs:
           [ -f picks-results.csv ] && git add picks-results.csv || true
           git commit -m "scan result" || echo "nothing new"
           git push
+          

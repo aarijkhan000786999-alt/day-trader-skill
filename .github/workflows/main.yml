@@ -28,16 +28,61 @@ jobs:
           git add scan-result.txt trader
           git commit -m "scan result" || echo "nothing new"
           git push
-      - name: Email result
+      - name: Email top picks
         run: |
           python3 - <<'PY'
-          import os, smtplib
+          import os, re, smtplib
           from email.message import EmailMessage
           user = os.environ["GMAIL_ADDRESS"].strip()
           pw = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
-          body = open("scan-result.txt").read()[:3000]
+          text = open("scan-result.txt").read()
+          rows = []
+          for line in text.splitlines():
+              m = re.match(r"\s+([A-Z][A-Z.\-]*)\s+\$([\d,.]+)\s+RSI\s+([\d.]+)\s*(.*)", line)
+              if m:
+                  rows.append((m.group(1), m.group(2), float(m.group(3)), m.group(4).strip()))
+          n = len(rows)
+          scored = []
+          for i, (sym, price, rsi, setup) in enumerate(rows):
+              s = 0
+              why = []
+              if "closing-high breakout" in setup:
+                  s += 3
+                  why.append("20-day breakout")
+              if "bull flag" in setup:
+                  s += 2
+                  why.append("bull flag")
+              if "reclaimed the 20-day average" in setup:
+                  s += 1
+                  why.append("20-day average ke upar wapas")
+              if "oversold bounce" in setup:
+                  s += 1
+                  why.append("oversold bounce")
+              if s == 0:
+                  continue
+              if 50 <= rsi <= 68:
+                  s += 3
+              elif 45 <= rsi < 50 or 68 < rsi <= 72:
+                  s += 1
+              elif rsi > 75:
+                  s -= 3
+              s += 2.0 * (n - i) / n
+              scored.append((s, sym, price, rsi, ", ".join(why)))
+          scored.sort(reverse=True)
+          head = "\n".join(text.splitlines()[:3])
+          if scored and scored[0][0] >= 4:
+              top = scored[:2]
+              body = "Aaj ke top pick (sirf paper trading, salah nahi):\n\n"
+              for s, sym, price, rsi, why in top:
+                  body += "%s  $%s  RSI %s\n  Karan: %s\n\n" % (sym, price, rsi, why)
+              body += "Ye sirf chart ke niyam par aadharit hai. Khabar aur nateeje check karein, stop-loss khud tay karein.\n\n"
+              body += head
+              subject = "Daily picks: " + ", ".join(t[1] for t in top)
+          else:
+              body = "Aaj koi achha setup nahi mila. Aaj trade na karein.\n\n" + head
+              subject = "Daily picks: aaj koi nahi"
           msg = EmailMessage()
-          msg["Subject"] = "Daily scan result"
+          msg["Subject"] = subject
           msg["From"] = user
           msg["To"] = user
           msg.set_content(body)

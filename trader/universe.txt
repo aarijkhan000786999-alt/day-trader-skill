@@ -3116,6 +3116,7 @@ LINE|Lineage, Inc. - Common Stock
 LINK|Interlink Electronics, Inc. - Common Stock
 LION|Lionsgate Studios Corp Common Shares
 LIQT|LiqTech International, Inc. - Common Stock
+LIS|LIS Technologies Inc. - Common Stock
 LITB|LightInTheBox Holding Co., Ltd. American Depositary Shares, each representing twelve ordinary shares
 LITE|Lumentum Holdings Inc. - Common Stock
 LITS|Lite Strategy, Inc. - Common Stock

@@ -5076,7 +5076,7 @@ SYNA|Synaptics Incorporated - Common Stock
 SYNX|Silynxcom Ltd. Ordinary Shares
 SYPR|Sypris Solutions, Inc. - Common Stock
 SYRE|Spyre Therapeutics, Inc. - Common Stock
-SYY|Sysco Corporation Common Stock
+SYY|Sysco Holdings Corporation Common Stock
 SZZL|Sizzle Acquisition Corp. II - Class A ordinary shares
 T|AT&T Inc.
 TAC|TransAlta Corporation Ordinary Shares

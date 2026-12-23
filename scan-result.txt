@@ -1,57 +1,57 @@
-Daily scan, Tue 2026-12-22 14:59 ET, closes through 2026-12-21 (Yahoo spark, daily closes only).
-Fetched 5,900 of 5,900 charts. 806 passed the liquidity filter ($5+ and 1,000,000+ shares), 2 had under 30 days; 804 scanned.
-191 charts matched a setup: 114 20-day closing-high breakout, 10 bull flag, 38 reclaimed the 20-day average, 26 oversold (RSI under 30), 16 oversold bounce.
+Daily scan, Wed 2026-12-23 14:40 ET, closes through 2026-12-21 (Yahoo spark, daily closes only).
+Fetched 5,899 of 5,899 charts. 639 passed the liquidity filter ($5+ and 1,000,000+ shares), 2 had under 30 days; 637 scanned.
+152 charts matched a setup: 100 20-day closing-high breakout, 7 bull flag, 28 reclaimed the 20-day average, 17 oversold (RSI under 30), 8 oversold bounce.
 Most traded first (price x volume):
-  META      $722.49  RSI  66.3  20-day closing-high breakout
-  AVGO      $399.79  RSI  69.3  20-day closing-high breakout
-  AMZN      $269.62  RSI  60.7  20-day closing-high breakout
-  PLTR      $207.04  RSI  68.9  20-day closing-high breakout
-  PANW      $493.26  RSI  71.0  20-day closing-high breakout
-  ORCL      $120.98  RSI  59.6  20-day closing-high breakout
-  APP       $496.16  RSI  72.7  20-day closing-high breakout
-  NFLX       $63.07  RSI  56.7  20-day closing-high breakout
+  AVGO      $399.79  RSI  69.4  20-day closing-high breakout
+  META      $722.49  RSI  66.2  20-day closing-high breakout
+  AMZN      $269.62  RSI  60.9  20-day closing-high breakout
+  PLTR      $207.04  RSI  68.8  20-day closing-high breakout
+  APP       $496.16  RSI  72.8  20-day closing-high breakout
+  NFLX       $63.07  RSI  56.8  20-day closing-high breakout
+  PANW      $493.26  RSI  70.9  20-day closing-high breakout
+  ORCL      $120.98  RSI  59.7  20-day closing-high breakout
   CSCO      $131.50  RSI  76.6  20-day closing-high breakout
-  SHOP      $173.65  RSI  67.0  20-day closing-high breakout, bull flag
-  MSTR       $57.98  RSI  29.9  oversold (RSI under 30)
+  SHOP      $173.65  RSI  67.2  20-day closing-high breakout, bull flag
   ANET      $230.67  RSI  69.8  20-day closing-high breakout
-  CRM       $155.35  RSI  22.6  oversold (RSI under 30)
-  NET       $398.00  RSI  65.0  20-day closing-high breakout
+  CRM       $155.35  RSI  22.5  oversold (RSI under 30)
   RKLB       $61.12  RSI  57.5  20-day closing-high breakout
-  ARM       $197.20  RSI  57.9  20-day closing-high breakout
-  BAC        $46.90  RSI  46.5  reclaimed the 20-day average
-  LSCC      $190.08  RSI  80.2  20-day closing-high breakout
-  ASTS       $32.83  RSI  58.7  20-day closing-high breakout
-  CEG       $280.73  RSI  62.9  20-day closing-high breakout
   GE        $349.22  RSI  59.3  20-day closing-high breakout
-  VLO       $360.98  RSI  55.9  20-day closing-high breakout
-  SHEL       $95.28  RSI  48.7  reclaimed the 20-day average
+  BAC        $46.90  RSI  46.6  reclaimed the 20-day average
+  ARM       $197.20  RSI  57.8  20-day closing-high breakout
+  LSCC      $190.08  RSI  80.2  20-day closing-high breakout
+  NET       $398.00  RSI  65.0  20-day closing-high breakout
+  ASTS       $32.83  RSI  58.8  20-day closing-high breakout
+  FTNT      $195.13  RSI  70.3  20-day closing-high breakout
   SMCI       $26.45  RSI  54.3  20-day closing-high breakout
-  RBLX       $78.08  RSI  77.8  20-day closing-high breakout
-  FTNT      $195.13  RSI  70.4  20-day closing-high breakout
-  MOD       $252.40  RSI  80.6  bull flag
-  VZ         $50.18  RSI  68.3  20-day closing-high breakout
-  CPRT       $33.43  RSI  62.8  20-day closing-high breakout
-  WELL      $255.56  RSI  61.8  20-day closing-high breakout
-  F          $12.50  RSI  60.4  20-day closing-high breakout
-  AKAM      $119.34  RSI  71.4  20-day closing-high breakout
-  GM         $91.43  RSI  64.9  20-day closing-high breakout
-  U          $54.13  RSI  60.3  reclaimed the 20-day average
-  DDOG      $204.14  RSI  57.8  20-day closing-high breakout
+  CEG       $280.73  RSI  62.9  20-day closing-high breakout
+  VLO       $360.98  RSI  56.0  20-day closing-high breakout
+  VZ         $50.18  RSI  68.2  20-day closing-high breakout
+  HPE        $48.46  RSI  53.8  20-day closing-high breakout
   VST       $148.90  RSI  65.5  20-day closing-high breakout
-  AMT       $199.07  RSI  67.7  20-day closing-high breakout
-  HPQ        $31.09  RSI  56.7  reclaimed the 20-day average
-  RDDT      $113.44  RSI  65.8  20-day closing-high breakout
+  RBLX       $78.08  RSI  77.8  20-day closing-high breakout
+  CDNA       $92.89  RSI  65.9  20-day closing-high breakout
+  AKAM      $119.34  RSI  71.4  20-day closing-high breakout
+  WELL      $255.56  RSI  61.8  20-day closing-high breakout
+  FTAI      $194.23  RSI  59.5  20-day closing-high breakout
+  ECHO      $102.12  RSI  63.0  20-day closing-high breakout
+  U          $54.13  RSI  60.2  reclaimed the 20-day average
   RIVN       $13.86  RSI  65.1  20-day closing-high breakout
+  F          $12.50  RSI  60.4  20-day closing-high breakout
+  BB         $13.39  RSI  77.6  20-day closing-high breakout
+  HPQ        $31.09  RSI  56.6  reclaimed the 20-day average
+  RKT        $15.79  RSI  60.7  20-day closing-high breakout
+  CPRT       $33.43  RSI  62.8  20-day closing-high breakout
+  RBRK      $139.40  RSI  64.4  20-day closing-high breakout
+  RDDT      $113.44  RSI  65.9  20-day closing-high breakout
+  LEN        $62.88  RSI  23.3  oversold (RSI under 30)
+  GM         $91.43  RSI  64.9  20-day closing-high breakout
+  IR         $85.04  RSI  53.3  reclaimed the 20-day average
+  TEM        $71.22  RSI  61.6  20-day closing-high breakout
   STM        $47.11  RSI  58.6  20-day closing-high breakout
-  LEN        $62.88  RSI  23.2  oversold (RSI under 30)
-  AMRZ       $43.34  RSI  55.7  reclaimed the 20-day average
-  DHR       $238.50  RSI  60.4  20-day closing-high breakout
-  RBRK      $139.40  RSI  64.5  20-day closing-high breakout
-  HPE        $48.46  RSI  53.9  20-day closing-high breakout
+  SE         $75.74  RSI  56.4  20-day closing-high breakout
+  GIS        $30.07  RSI  31.0  oversold bounce
   NOK         $8.37  RSI  56.8  20-day closing-high breakout
-  UPS       $112.34  RSI  54.4  reclaimed the 20-day average
-  RKT        $15.79  RSI  60.5  20-day closing-high breakout
-  ZTS        $81.68  RSI  52.8  reclaimed the 20-day average
-  ... and 141 more in the watchlist (--show N for more).
-Wrote trader/watchlist.json (mode daily, 191 hits).
+  CVNA       $81.05  RSI  65.4  20-day closing-high breakout
+  ... and 102 more in the watchlist (--show N for more).
+Wrote trader/watchlist.json (mode daily, 152 hits).
 A scan is a list of charts that match a rule, not a list of stocks to buy. Next: pick one chart, then /trader-news TICKER.

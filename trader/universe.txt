@@ -532,7 +532,7 @@ AVZO|Avenzo Therapeutics, Inc. - Common Stock
 AWF|Alliancebernstein Global High Income Fund
 AWI|Armstrong World Industries Inc Common Stock
 AWK|American Water Works Company, Inc. Common Stock
-AWP|abrdn Global Premier Properties Fund Common Shares of Beneficial Interest
+AWP|Aberdeen World Property Fund Common Shares of Beneficial Interest
 AWR|American States Water Company Common Stock
 AWRE|Aware, Inc. - Common Stock
 AWX|Avalon Holdings Corporation Common Stock
@@ -541,6 +541,7 @@ AXG|Solowin Holdings - Class A Ordinary Share
 AXGN|Axogen, Inc. - Common Stock
 AXIL|AXIL Brands, Inc. Common Stock
 AXIN|Axiom Intelligence Acquisition Corp 1 - Class A Ordinary Shares
+AXMVV|Axiom Solutions International, Inc. - Common Stock When Issued
 AXNX|Axonex AI Group Limited - Class A Ordinary Shares
 AXON|Axon Enterprise, Inc. - Common Stock
 AXP|American Express Company Common Stock
@@ -1270,7 +1271,6 @@ COUR|Coursera, Inc. Common Stock
 COYA|Coya Therapeutics, Inc. - Common Stock
 CP|Canadian Pacific Kansas City Limited Common Shares
 CPA|Copa Holdings, S.A. Class A Common Stock
-CPAC|Cementos Pacasmayo S.A.A. American Depositary Shares (Each representing five Common Shares)
 CPAY|Corpay, Inc. Common Stock
 CPB|The Campbell's Company - Common Stock
 CPBI|Central Plains Bancshares, Inc. - Common Stock
@@ -1997,6 +1997,7 @@ FKWL|Franklin Wireless Corp. - common stock
 FLC|Flaherty & Crumrine Total Return Fund Inc Common Stock
 FLD|Fold Holdings, Inc. - Class A Common Stock
 FLEX|Flex Ltd. - Ordinary Shares
+FLEXV|Flex Ltd. - Ex Distribution When Issued Ordinary Shares
 FLG|Flagstar Bank, N.A. Common Stock
 FLGT|Fulgent Genetics, Inc. - Common Stock
 FLL|Full House Resorts, Inc. - Common Stock
@@ -3512,6 +3513,7 @@ MTUS|Metallus Inc. Common Shares
 MTVA|MetaVia Inc. - Common Stock
 MTW|Manitowoc Company, Inc. (The) Common Stock
 MTX|Minerals Technologies Inc. Common Stock
+MTXL|Eos SENOLYTIX, Inc. - Common Stock
 MTZ|MasTec, Inc. Common Stock
 MU|Micron Technology, Inc. - Common Stock
 MUA|Blackrock MuniAssets Fund, Inc Common Stock
@@ -4320,7 +4322,6 @@ PTRN|Pattern Group Inc. - Series A Common Stock
 PTY|Pimco Corporate & Income Opportunity Fund
 PUBM|PubMatic, Inc. - Class A Common Stock
 PUK|Prudential Public Limited Company Common Stock
-PULM|Pulmatrix, Inc. - Common Stock
 PUMP|ProPetro Holding Corp. Common Stock
 PURR|Hyperliquid Strategies Inc - Common Stock
 PUSA|Powerus Corporation - Common Stock
@@ -5417,7 +5418,6 @@ UP|Wheels Up Experience Inc. Class A Common Stock
 UPB|Upstream Bio, Inc. - Common Stock
 UPBD|Upbound Group, Inc. - Common Stock
 UPC|Universe Pharmaceuticals Inc - Class A Ordinary Shares
-UPLD|Upland Software, Inc. - Common Stock
 UPS|United Parcel Service, Inc. Common Stock
 UPST|Upstart Holdings, Inc. - Common stock
 UPWK|Upwork Inc. - Common Stock
